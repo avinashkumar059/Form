@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact Form | Send to Google Sheets</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #4361ee;
+      --primary-light: #4895ef;
+      --secondary: #3f37c9;
+      --success: #4cc9f0;
+      --danger: #f72585;
+      --dark: #1d3557;
+      --light: #f8f9fa;
+      --gray: #adb5bd;
+      --border-radius: 10px;
+      --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      --transition: all 0.3s ease;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 500px;
+      background: white;
+      border-radius: var(--border-radius);
+      box-shadow: var(--box-shadow);
+      overflow: hidden;
+    }
+
+    .form-header {
+      background: var(--primary);
+      color: white;
+      padding: 25px 30px;
+      text-align: center;
+    }
+
+    .form-header h1 {
+      font-size: 1.8rem;
+      margin-bottom: 5px;
+    }
+
+    .form-header p {
+      opacity: 0.9;
+      font-size: 0.95rem;
+    }
+
+    .form-body {
+      padding: 30px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+      position: relative;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: var(--dark);
+      font-size: 0.9rem;
+    }
+
+    .input-with-icon {
+      position: relative;
+    }
+
+    .input-with-icon i {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--gray);
+      transition: var(--transition);
+    }
+
+    .input-with-icon input,
+    .input-with-icon textarea {
+      width: 100%;
+      padding: 12px 15px 12px 45px;
+      border: 2px solid #e9ecef;
+      border-radius: var(--border-radius);
+      font-size: 1rem;
+      transition: var(--transition);
+      resize: vertical;
+    }
+
+    .input-with-icon input:focus,
+    .input-with-icon textarea:focus {
+      border-color: var(--primary);
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+    }
+
+    .input-with-icon:focus-within i {
+      color: var(--primary);
+    }
+
+    .submit-btn {
+      width: 100%;
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 14px;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: var(--border-radius);
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .submit-btn:hover {
+      background: var(--secondary);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .submit-btn:active {
+      transform: translateY(0);
+    }
+
+    .submit-btn.loading {
+      pointer-events: none;
+      opacity: 0.8;
+    }
+
+    .submit-btn i {
+      transition: var(--transition);
+    }
+
+    .submit-btn.loading i {
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    #response {
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: var(--border-radius);
+      text-align: center;
+      font-weight: 600;
+      display: none;
+      animation: fadeIn 0.5s ease;
+    }
+
+    #response.success {
+      background-color: rgba(76, 201, 240, 0.2);
+      color: #0c8599;
+      border: 1px solid rgba(76, 201, 240, 0.5);
+      display: block;
+    }
+
+    #response.error {
+      background-color: rgba(247, 37, 133, 0.2);
+      color: #c2255c;
+      border: 1px solid rgba(247, 37, 133, 0.5);
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .form-footer {
+      text-align: center;
+      padding: 20px;
+      font-size: 0.85rem;
+      color: var(--gray);
+      border-top: 1px solid #e9ecef;
+    }
+
+    @media (max-width: 576px) {
+      .container {
+        max-width: 100%;
+      }
+      
+      .form-header {
+        padding: 20px;
+      }
+      
+      .form-body {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="form-header">
+      <h1>Contact Us</h1>
+      <p>We'd love to hear from you. Send us a message!</p>
+    </div>
+    
+    <div class="form-body">
+      <form id="myForm">
+        <div class="form-group">
+          <label for="name">Your Name</label>
+          <div class="input-with-icon">
+            <i class="fas fa-user"></i>
+            <input type="text" id="name" name="name" placeholder="Enter your full name" required>
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <div class="input-with-icon">
+            <i class="fas fa-envelope"></i>
+            <input type="email" id="email" name="email" placeholder="Enter your email address" required>
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label for="message">Your Message</label>
+          <div class="input-with-icon">
+            <i class="fas fa-comment-alt"></i>
+            <textarea id="message" name="message" rows="4" placeholder="How can we help you?"></textarea>
+          </div>
+        </div>
+        
+        <button type="submit" class="submit-btn">
+          <i class="fas fa-paper-plane"></i>
+          Send Message
+        </button>
+        
+        <p id="response"></p>
+      </form>
+    </div>
+    
+    <div class="form-footer">
+      <p>Your information is secure and will not be shared with third parties.</p>
+    </div>
+  </div>
+
+  <script>
+    const scriptURL = 'https://script.google.com/macros/s/AKfycby27jW4jgyKlCHb8AJu35GVVCQUsBbxX4ZAj2DaWR_2TgSsc9-9No2TiLGVoO_iPuT0Yw/exec'; // Paste your Google Script URL here
+    const form = document.getElementById('myForm');
+    const response = document.getElementById('response');
+    const submitBtn = document.querySelector('.submit-btn');
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      
+      // Show loading state
+      submitBtn.classList.add('loading');
+      submitBtn.innerHTML = '<i class="fas fa-spinner"></i> Sending...';
+      
+      const data = Object.fromEntries(new FormData(form));
+
+      fetch(scriptURL, {
+        method: 'POST',
+        body: JSON.stringify(data),
+      })
+      .then(res => res.json())
+      .then(result => {
+        // Show success message
+        response.textContent = "✅ Form submitted successfully!";
+        response.className = "success";
+        
+        // Reset form and button
+        form.reset();
+        submitBtn.classList.remove('loading');
+        submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Send Message';
+        
+        // Hide message after 5 seconds
+        setTimeout(() => {
+          response.style.display = 'none';
+        }, 5000);
+      })
+      .catch(err => {
+        console.error(err);
+        
+        // Show error message
+        response.textContent = "❌ Error submitting form. Please try again.";
+        response.className = "error";
+        
+        // Reset button
+        submitBtn.classList.remove('loading');
+        submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Send Message';
+        
+        // Hide message after 5 seconds
+        setTimeout(() => {
+          response.style.display = 'none';
+        }, 5000);
+      });
+    });
+  </script>
+</body>
+</html>
